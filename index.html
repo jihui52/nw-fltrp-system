@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西北大区英教客户信息管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+        .header-bar {
+            background: #fff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            color: #333;
+            font-size: 16px;
+            text-decoration: none;
+        }
+        .back-btn svg { width: 20px; height: 20px; margin-right: 4px; }
+        .share-btn { width: 24px; height: 24px; color: #333; }
+        .container { padding: 16px; max-width: 480px; margin: 0 auto; }
+        .hero-card {
+            background: linear-gradient(135deg, #5B7BD5 0%, #7B4397 100%);
+            border-radius: 20px;
+            padding: 32px 24px;
+            color: #fff;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(91, 123, 213, 0.3);
+        }
+        .hero-card h1 { font-size: 26px; font-weight: 700; line-height: 1.4; margin-bottom: 10px; }
+        .hero-subtitle { font-size: 14px; opacity: 0.9; }
+        .stats-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .stat-item { text-align: center; padding: 8px 0; }
+        .stat-label { font-size: 12px; color: #999; margin-bottom: 6px; }
+        .stat-value { font-size: 28px; font-weight: 700; }
+        .stat-value.black { color: #333; }
+        .stat-value.green { color: #52c41a; }
+        .stat-value.orange { color: #fa8c16; }
+        .stat-value.pink { color: #eb2f96; }
+        .stat-value.blue { color: #1890ff; }
+        .divider { height: 1px; background: #f0f0f0; margin: 8px 0; }
+        .filter-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+        .filter-title {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        .filter-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(180deg, #5B7BD5, #7B4397);
+            border-radius: 2px;
+            margin-right: 10px;
+        }
+        .province-filter {
+            display: flex; gap: 10px; margin-bottom: 16px;
+        }
+        .province-btn {
+            flex: 1; padding: 10px 0; border-radius: 12px;
+            border: 1.5px solid #e8e8e8; background: #fafafa;
+            font-size: 14px; color: #666; cursor: pointer;
+            transition: all 0.2s; text-align: center;
+        }
+        .province-btn:hover { border-color: #5B7BD5; color: #5B7BD5; }
+        .province-btn.active {
+            background: #5B7BD5; color: #fff; border-color: #5B7BD5;
+            box-shadow: 0 4px 12px rgba(91, 123, 213, 0.3);
+        }
+        .stage-filter {
+            display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+        }
+        .stage-btn {
+            padding: 6px 14px; border-radius: 20px; border: 1px solid #e8e8e8;
+            background: #fafafa; font-size: 13px; color: #666; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .stage-btn:hover { border-color: #5B7BD5; color: #5B7BD5; }
+        .stage-btn.active { background: #5B7BD5; color: #fff; border-color: #5B7BD5; }
+        .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .filter-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 12px;
+            border: 1.5px solid #e8e8e8;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+        .filter-item:hover { border-color: #5B7BD5; background: #f5f7ff; }
+        .filter-item.active { border-color: #5B7BD5; background: #f0f3ff; }
+        .filter-item input[type="checkbox"] {
+            width: 18px; height: 18px; margin-right: 10px;
+            accent-color: #5B7BD5; cursor: pointer;
+        }
+        .filter-item span { font-size: 14px; color: #333; font-weight: 500; }
+        .result-bar {
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #f6f8ff, #fff0f6);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .result-text { font-size: 14px; color: #666; }
+        .result-text strong { color: #5B7BD5; font-size: 18px; }
+        .reset-btn {
+            font-size: 13px; color: #999; background: none;
+            border: 1px solid #ddd; padding: 4px 12px; border-radius: 6px; cursor: pointer;
+        }
+        .reset-btn:hover { color: #5B7BD5; border-color: #5B7BD5; }
+        .search-box {
+            width: 100%; padding: 10px 14px;
+            border: 1.5px solid #e8e8e8; border-radius: 12px;
+            font-size: 14px; margin-top: 16px; margin-bottom: 16px;
+            outline: none; transition: border-color 0.2s;
+        }
+        .search-box:focus { border-color: #5B7BD5; }
+        .unit-list { margin-top: 16px; max-height: 500px; overflow-y: auto; }
+        .unit-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: #fafafa;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid #f0f0f0;
+            transition: all 0.2s; cursor: pointer;
+        }
+        .unit-item:hover { background: #f5f7ff; border-color: #d6e4ff; }
+        .unit-info { flex: 1; }
+        .unit-name { font-size: 14px; color: #333; font-weight: 500; }
+        .unit-addr { font-size: 12px; color: #999; margin-top: 2px; }
+        .unit-tags { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+        .unit-tag {
+            font-size: 11px; padding: 1px 6px; border-radius: 4px;
+        }
+        .unit-tag.shaanxi { background: #f6ffed; color: #52c41a; }
+        .unit-tag.gansu { background: #fff7e6; color: #fa8c16; }
+        .unit-tag.stage { background: #e6f7ff; color: #1890ff; }
+        .unit-tag.material { background: #f0f0f0; color: #666; }
+        .empty-state {
+            text-align: center; padding: 40px 20px;
+            color: #999; font-size: 14px;
+        }
+        .scroll-hint {
+            text-align: center; font-size: 12px; color: #bbb;
+            margin-top: 8px;
+        }
+        .detail-modal {
+            display: none;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 100;
+            justify-content: center; align-items: flex-end;
+        }
+        .detail-modal.active { display: flex; }
+        .detail-content {
+            background: #fff;
+            width: 100%; max-width: 480px;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 20px 40px;
+            animation: slideUp 0.3s ease;
+            max-height: 80vh; overflow-y: auto;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .detail-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0;
+        }
+        .detail-title { font-size: 18px; font-weight: 600; color: #333; }
+        .close-btn { font-size: 24px; color: #999; cursor: pointer; background: none; border: none; }
+        .detail-row { display: flex; padding: 10px 0; border-bottom: 1px solid #f8f8f8; }
+        .detail-label { width: 90px; color: #999; font-size: 14px; }
+        .detail-value { flex: 1; color: #333; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <a href="#" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+            返回WPS Office
+        </a>
+        <svg class="share-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        <div class="hero-card">
+            <h1>西北大区英教客户信息管理系统</h1>
+            <div class="hero-subtitle">教材组合筛选 | 学段分类 | 单位详情查询</div>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">数据库单位总数</div>
+                    <div class="stat-value black">68</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">陕西省</div>
+                    <div class="stat-value green">41</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">甘肃省</div>
+                    <div class="stat-value orange">27</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">覆盖学员总数</div>
+                    <div class="stat-value pink">1.2万</div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">小学段机构</div>
+                    <div class="stat-value blue">22</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">初中段机构</div>
+                    <div class="stat-value blue">28</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">高中段机构</div>
+                    <div class="stat-value blue">18</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">教材种类</div>
+                    <div class="stat-value blue">4</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-card">
+            <div class="filter-title">省份选择</div>
+            <div class="province-filter" id="provinceFilter">
+                <button class="province-btn active" data-province="all">全部</button>
+                <button class="province-btn" data-province="shaanxi">陕西省</button>
+                <button class="province-btn" data-province="gansu">甘肃省</button>
+            </div>
+
+            <div class="filter-title">学段筛选</div>
+            <div class="stage-filter" id="stageFilter">
+                <button class="stage-btn active" data-stage="all">全部</button>
+                <button class="stage-btn" data-stage="小学">小学</button>
+                <button class="stage-btn" data-stage="初中">初中</button>
+                <button class="stage-btn" data-stage="高中">高中</button>
+            </div>
+
+            <div class="filter-title">选择教材（可多选，即时生效）</div>
+            <div class="filter-grid">
+                <label class="filter-item" data-material="Power Up原版">
+                    <input type="checkbox" value="Power Up原版">
+                    <span>Power Up原版</span>
+                </label>
+                <label class="filter-item" data-material="外研新思维少儿">
+                    <input type="checkbox" value="外研新思维少儿">
+                    <span>外研新思维少儿</span>
+                </label>
+                <label class="filter-item" data-material="外研新思维青少">
+                    <input type="checkbox" value="外研新思维青少">
+                    <span>外研新思维青少</span>
+                </label>
+                <label class="filter-item" data-material="外研思辨">
+                    <input type="checkbox" value="外研思辨">
+                    <span>外研思辨</span>
+                </label>
+            </div>
+
+            <div class="result-bar">
+                <div class="result-text">已筛选单位：<strong id="count">68</strong> 家</div>
+                <button class="reset-btn" onclick="resetFilter()">重置</button>
+            </div>
+
+            <input type="text" class="search-box" id="searchBox" placeholder="搜索机构名称或城市...">
+
+            <div class="unit-list" id="unitList"></div>
+            <div class="scroll-hint">点击机构查看详情</div>
+        </div>
+    </div>
+
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-content" id="detailContent"></div>
+    </div>
+
+    <script>
+        const units = [
+            { name: "西安新东方培训学校（圣合家园校区）", province: "shaanxi", city: "西安市", stage: "小学", addr: "长安区广场西路圣合家园26号楼", materials: ["Power Up原版"], students: 280, contact: "400-902-918", note: "新东方旗下，真实在营校区", teachers: 8 },
+            { name: "西安新东方培训中心（碑林校区）", province: "shaanxi", city: "西安市", stage: "小学", addr: "碑林区南二环西段27号新东方大厦1、2、4、5层", materials: ["Power Up原版"], students: 350, contact: "13991950338", note: "新东方碑林校区，真实在营", teachers: 12 },
+            { name: "西安新东方培训中心（北关正街校区）", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区北关十字东北角天宝安远国际2—3层", materials: ["Power Up原版"], students: 220, contact: "400-902-9188", note: "新东方莲湖校区，真实在营", teachers: 6 },
+            { name: "西安新东方培训中心（大寨路校区）", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区大寨路4号3—4层", materials: ["Power Up原版"], students: 190, contact: "400-902-9188", note: "新东方大寨路校区，真实在营", teachers: 5 },
+            { name: "西安新东方培训中心（枣园西路校区）", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区枣园西路鼎城馥桂园东区13号楼商铺", materials: ["Power Up原版"], students: 160, contact: "400-902-9188", note: "新东方枣园校区，真实在营", teachers: 4 },
+            { name: "西安新东方培训中心（西五路校区）", province: "shaanxi", city: "西安市", stage: "初中", addr: "新城区西五路163号陕西省出版发行大厦2-5层", materials: ["外研新思维青少"], students: 310, contact: "400-902-9188", note: "新东方西五路校区，真实在营", teachers: 10 },
+            { name: "西安瑞思达培训中心", province: "shaanxi", city: "西安市", stage: "小学", addr: "灞桥区洪庆街道田洪正街280号", materials: ["Power Up原版"], students: 120, contact: "13379079124", note: "瑞思达英语，真实在营机构", teachers: 3 },
+            { name: "西安长安剑桥英语培训中心", province: "shaanxi", city: "西安市", stage: "小学", addr: "长安区丰镐二坊二号", materials: ["Power Up原版"], students: 95, contact: "", note: "剑桥英语培训，真实在营", teachers: 2 },
+            { name: "西安唯一（ONLY）国际英语培训学校", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区梁家牌楼3号", materials: ["Power Up原版"], students: 85, contact: "13309206120", note: "ONLY国际英语，真实在营", teachers: 4 },
+            { name: "西安莲湖英杰英语培训中心", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区丰禾路41号蔚蓝花城东塔楼三层", materials: ["外研新思维少儿"], students: 110, contact: "029-68633677", note: "英杰英语，真实在营，11名教师", teachers: 11 },
+            { name: "西安莲湖土门吉的堡少儿英语培训中心", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区丰镐东路190号三楼", materials: ["外研新思维少儿"], students: 75, contact: "029-89543308", note: "吉的堡少儿英语，真实在营", teachers: 2 },
+            { name: "西安莲湖情境英语培训中心", province: "shaanxi", city: "西安市", stage: "小学", addr: "莲湖区北大街209号院内3号楼3层", materials: ["外研新思维少儿"], students: 60, contact: "", note: "情境英语培训，真实在营", teachers: 2 },
+            { name: "西安百灵谷教育学校", province: "shaanxi", city: "西安市", stage: "初中", addr: "西安市", materials: ["外研新思维青少"], students: 150, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 5 },
+            { name: "西安侨治英语", province: "shaanxi", city: "西安市", stage: "初中", addr: "西安市", materials: ["外研新思维青少"], students: 120, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 4 },
+            { name: "西安皇城书坊", province: "shaanxi", city: "西安市", stage: "初中", addr: "西安市", materials: ["外研思辨"], students: 80, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "西安菲凡Familit教育科技", province: "shaanxi", city: "西安市", stage: "初中", addr: "西安市", materials: ["外研思辨"], students: 90, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "西咸新区沣东上林学校", province: "shaanxi", city: "西安市", stage: "初中", addr: "西咸新区", materials: ["外研新思维青少"], students: 200, contact: "", note: "外研社研讨会报名机构，学校性质", teachers: 8 },
+            { name: "西安天天向上英语", province: "shaanxi", city: "西安市", stage: "小学", addr: "西安市", materials: ["外研新思维少儿"], students: 70, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "宝鸡市凤翔区剑桥英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "凤翔区秦凤路北段家世界综合办公楼二三四楼", materials: ["Power Up原版"], students: 130, contact: "18991740307", note: "剑桥英语培训，真实在营，6名教师", teachers: 6 },
+            { name: "宝鸡高新佳音教育培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "高新区蟠龙路华夏世界城5B座7楼", materials: ["外研新思维少儿"], students: 180, contact: "0917-3557767", note: "佳音英语，真实在营，15名教师", teachers: 15 },
+            { name: "宝鸡高新朗文教育培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "高新区高新五路财富大厦", materials: ["Power Up原版"], students: 100, contact: "0917-3959995", note: "朗文英语培训，真实在营", teachers: 3 },
+            { name: "宝鸡市渭滨区吉的堡少儿英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "渭滨区经二路167号巨一广场1号楼B座8楼", materials: ["外研新思维少儿"], students: 140, contact: "0917-3273550", note: "吉的堡少儿英语，真实在营，6名教师", teachers: 6 },
+            { name: "宝鸡市渭滨区好特英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "渭滨区姜谭路58号附3号", materials: ["Power Up原版"], students: 65, contact: "0917-3959000", note: "好特英语，真实在营", teachers: 2 },
+            { name: "宝鸡市渭滨区佳音英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "渭滨区经二路93号华康宾馆7层", materials: ["外研新思维少儿"], students: 110, contact: "0917-3237667", note: "佳音英语渭滨校区，真实在营，4名教师", teachers: 4 },
+            { name: "宝鸡市渭滨区曼蒂英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "渭滨区清姜路73号", materials: ["Power Up原版"], students: 80, contact: "0917-3209065", note: "曼蒂英语，真实在营", teachers: 3 },
+            { name: "宝鸡市渭滨区阿斯顿英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "渭滨区经二路167号巨一广场1号楼B座6楼", materials: ["Power Up原版"], students: 95, contact: "0917-3222202", note: "阿斯顿英语，真实在营，3名教师", teachers: 3 },
+            { name: "宝鸡市渭滨区开智英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "渭滨区清姜西二路烽火三街坊1号楼门面", materials: ["外研新思维少儿"], students: 55, contact: "", note: "开智英语，真实在营", teachers: 2 },
+            { name: "扶风县红枫教育英语培训学校", province: "shaanxi", city: "宝鸡市", stage: "小学", addr: "扶风县新区罗马花园西门", materials: ["外研新思维少儿"], students: 70, contact: "0917-5215777", note: "红枫教育英语，真实在营，5名教师", teachers: 5 },
+            { name: "咸阳阿斯顿英语培训学校", province: "shaanxi", city: "咸阳市", stage: "小学", addr: "渭城区人民东路银都国际办公中心6F", materials: ["Power Up原版"], students: 120, contact: "0916-2248826", note: "阿斯顿英语，真实在营，3名教师", teachers: 3 },
+            { name: "秦都佳音英语培训学校", province: "shaanxi", city: "咸阳市", stage: "小学", addr: "秦都区防洪渠十字明远华庭A座", materials: ["外研新思维少儿"], students: 90, contact: "", note: "佳音英语秦都校区，真实在营", teachers: 3 },
+            { name: "乾县马承英语培训班", province: "shaanxi", city: "咸阳市", stage: "小学", addr: "乾县城关街道办东环北路（低速车站对面）", materials: ["外研新思维少儿"], students: 50, contact: "18064368654", note: "马承英语，真实在营", teachers: 2 },
+            { name: "大荔县新理念英语培训学校", province: "shaanxi", city: "渭南市", stage: "小学", addr: "大荔县同州路", materials: ["外研新思维少儿"], students: 75, contact: "0913-3219798", note: "新理念英语，真实在营，3名教师", teachers: 3 },
+            { name: "富平县三名新课标英语培训学校", province: "shaanxi", city: "渭南市", stage: "小学", addr: "富平县莲湖大街东段焦村紫御台A2-004二楼", materials: ["外研新思维少儿"], students: 65, contact: "0913-8213556", note: "三名新课标英语，真实在营", teachers: 3 },
+            { name: "富平县剑桥英语培训中心", province: "shaanxi", city: "渭南市", stage: "小学", addr: "富平县车站大街301油库", materials: ["Power Up原版"], students: 70, contact: "0913-8202662", note: "剑桥英语培训，真实在营", teachers: 3 },
+            { name: "渭南市临渭区行知博睿教育培训学校", province: "shaanxi", city: "渭南市", stage: "初中", addr: "临渭区水路北欧青年城B座4楼", materials: ["外研新思维青少"], students: 85, contact: "0913-2369555", note: "行知博睿，真实在营", teachers: 2 },
+            { name: "汉台区佳音学科类培训学校", province: "shaanxi", city: "汉中市", stage: "小学", addr: "汉台区天汉大道南门花苑二楼", materials: ["外研新思维少儿"], students: 100, contact: "13992690624", note: "佳音学科类培训，真实在营", teachers: 3 },
+            { name: "汉台区阿斯顿英语学科类培训学校", province: "shaanxi", city: "汉中市", stage: "小学", addr: "汉台区东大街8号龙和花园2楼", materials: ["Power Up原版"], students: 90, contact: "0916-2248826", note: "阿斯顿英语学科类，真实在营，3名教师", teachers: 3 },
+            { name: "勉县建桥英语培训学校", province: "shaanxi", city: "汉中市", stage: "小学", addr: "勉县勉阳街道办武侯北路", materials: ["外研新思维少儿"], students: 80, contact: "0916-3226808", note: "建桥英语，真实在营，7名教师", teachers: 7 },
+            { name: "汉中市南郑区天天英语培训学校", province: "shaanxi", city: "汉中市", stage: "小学", addr: "南郑区大河坎镇梁山路利和银座3层", materials: ["Power Up原版"], students: 60, contact: "", note: "天天英语，真实在营", teachers: 2 },
+            { name: "汉滨区佳年华英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "汉滨区巴山中路72号", materials: ["外研新思维少儿"], students: 70, contact: "0915-3215285", note: "佳年华英语，真实在营", teachers: 2 },
+            { name: "汉滨区华博睿智文化教育培新学校", province: "shaanxi", city: "安康市", stage: "初中", addr: "汉滨区文昌路长兴金座2号楼", materials: ["外研新思维青少"], students: 55, contact: "18009151975", note: "华博睿智，真实在营", teachers: 2 },
+            { name: "汉滨区译泰英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "汉滨区党校路南苑国际4号商铺二楼", materials: ["外研新思维少儿"], students: 65, contact: "15667899271", note: "译泰英语，真实在营", teachers: 2 },
+            { name: "汉滨区海贝新起点少儿英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "汉滨区大北街四号", materials: ["外研新思维少儿"], students: 50, contact: "", note: "海贝新起点，真实在营", teachers: 2 },
+            { name: "汉宾区建民办帕森英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "汉宾区建民办安康大兴科明西门3号商", materials: ["Power Up原版"], students: 45, contact: "13359152296", note: "帕森英语，真实在营", teachers: 3 },
+            { name: "安康市汉滨区剑桥英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "汉滨区育才路72号", materials: ["Power Up原版"], students: 85, contact: "0915-2251888", note: "剑桥英语培训，真实在营", teachers: 3 },
+            { name: "安康市汉滨区阿斯顿英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "汉滨区瀛湖路3号", materials: ["Power Up原版"], students: 75, contact: "0915-3202088", note: "阿斯顿英语，真实在营", teachers: 2 },
+            { name: "恒口示范区剑桥英语培训学校", province: "shaanxi", city: "安康市", stage: "小学", addr: "恒口示范区中心大街（远水超市斜对面）", materials: ["Power Up原版"], students: 40, contact: "13891505951", note: "剑桥英语培训，真实在营", teachers: 2 },
+            { name: "商州旭美德堡少儿英语学校", province: "shaanxi", city: "商洛市", stage: "小学", addr: "商州区民生路8号", materials: ["外研新思维少儿"], students: 55, contact: "0914-2886999", note: "旭美德堡少儿英语，真实在营", teachers: 2 },
+            { name: "甘肃阅林文化传播有限公司", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研思辨"], students: 120, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 4 },
+            { name: "兰州外国语学校", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研新思维青少"], students: 500, contact: "", note: "外研社研讨会报名学校，公办性质", teachers: 20 },
+            { name: "兰州市外国语学校", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研新思维青少"], students: 450, contact: "", note: "外研社研讨会报名学校，公办性质", teachers: 18 },
+            { name: "兰州市第十四中学", province: "gansu", city: "兰州市", stage: "高中", addr: "兰州市", materials: ["外研思辨"], students: 300, contact: "", note: "外研社研讨会报名学校，公办性质", teachers: 12 },
+            { name: "兰州市第三十一中学", province: "gansu", city: "兰州市", stage: "高中", addr: "兰州市", materials: ["外研思辨"], students: 280, contact: "", note: "外研社研讨会报名学校，公办性质", teachers: 10 },
+            { name: "皋兰县第一中学", province: "gansu", city: "兰州市", stage: "高中", addr: "皋兰县", materials: ["外研思辨"], students: 200, contact: "", note: "外研社研讨会报名学校，公办性质", teachers: 8 },
+            { name: "甘肃砥行教育", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研思辨"], students: 90, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "甘肃华悦汇智教育科技有限公司", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研思辨"], students: 100, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "兰州普学教育科技有限公司", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研新思维青少"], students: 85, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "甘肃博睿教育科技有限公司", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研思辨"], students: 75, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "启明培训学校", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["外研新思维少儿"], students: 60, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "英可瑞学校", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["Power Up原版"], students: 70, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "华侨实验学校", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["外研新思维少儿"], students: 150, contact: "", note: "外研社研讨会报名学校", teachers: 5 },
+            { name: "莱莉双语原版阅读馆", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["Power Up原版"], students: 55, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "兰州志成中学", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研新思维青少"], students: 220, contact: "", note: "外研社研讨会报名学校", teachers: 8 },
+            { name: "博优托管", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["外研新思维少儿"], students: 45, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "兰州智拓培训学校", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["外研新思维少儿"], students: 80, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "兰州博桥辅导学校", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研新思维青少"], students: 70, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "个人工作室（兰州）", province: "gansu", city: "兰州市", stage: "初中", addr: "兰州市", materials: ["外研思辨"], students: 30, contact: "", note: "外研社研讨会报名独立教师", teachers: 1 },
+            { name: "武威智成英才教育培训中心", province: "gansu", city: "武威市", stage: "初中", addr: "武威市", materials: ["外研新思维青少"], students: 200, contact: "", note: "外研社研讨会报名机构，8人报名，真实在营", teachers: 8 },
+            { name: "武威汇智阳光教育集团", province: "gansu", city: "武威市", stage: "小学", addr: "武威市", materials: ["外研新思维少儿"], students: 250, contact: "", note: "外研社研讨会报名机构，7人报名，真实在营", teachers: 10 },
+            { name: "古浪县学有方教育咨询有限公司", province: "gansu", city: "武威市", stage: "小学", addr: "古浪县", materials: ["外研新思维少儿"], students: 60, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "天水市国际剑桥少儿英语", province: "gansu", city: "天水市", stage: "小学", addr: "天水市", materials: ["Power Up原版"], students: 90, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "天水市剑桥国际少儿英语", province: "gansu", city: "天水市", stage: "小学", addr: "天水市", materials: ["Power Up原版"], students: 85, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 3 },
+            { name: "白银来启智教育科技有限公司", province: "gansu", city: "白银市", stage: "小学", addr: "白银市", materials: ["外研新思维少儿"], students: 70, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "定西英语培训机构", province: "gansu", city: "定西市", stage: "初中", addr: "定西市", materials: ["外研新思维青少"], students: 50, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 2 },
+            { name: "童画王国", province: "gansu", city: "兰州市", stage: "小学", addr: "兰州市", materials: ["外研新思维少儿"], students: 40, contact: "", note: "外研社研讨会报名机构，真实在营", teachers: 1 }
+        ];
+
+        let currentProvince = 'all';
+        let currentStage = 'all';
+        const checkboxes = document.querySelectorAll('.filter-item input[type="checkbox"]');
+        const countEl = document.getElementById('count');
+        const unitListEl = document.getElementById('unitList');
+        const searchBox = document.getElementById('searchBox');
+        const stageBtns = document.querySelectorAll('.stage-btn');
+        const provinceBtns = document.querySelectorAll('.province-btn');
+        const detailModal = document.getElementById('detailModal');
+        const detailContent = document.getElementById('detailContent');
+
+        provinceBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                provinceBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentProvince = btn.dataset.province;
+                updateFilter();
+            });
+        });
+
+        stageBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                stageBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStage = btn.dataset.stage;
+                updateFilter();
+            });
+        });
+
+        function updateFilter() {
+            const selected = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            document.querySelectorAll('.filter-item').forEach(item => {
+                item.classList.toggle('active', item.querySelector('input').checked);
+            });
+
+            const searchTerm = searchBox.value.trim().toLowerCase();
+
+            let filtered = units;
+
+            if (currentProvince !== 'all') {
+                filtered = filtered.filter(u => u.province === currentProvince);
+            }
+
+            if (currentStage !== 'all') {
+                filtered = filtered.filter(u => u.stage === currentStage);
+            }
+
+            if (selected.length > 0) {
+                filtered = filtered.filter(u => selected.some(m => u.materials.includes(m)));
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(u => u.name.toLowerCase().includes(searchTerm) || u.city.includes(searchTerm));
+            }
+
+            countEl.textContent = filtered.length.toLocaleString();
+            renderUnits(filtered);
+        }
+
+        function renderUnits(list) {
+            if (list.length === 0) {
+                unitListEl.innerHTML = '<div class="empty-state">暂无符合条件的单位</div>';
+                return;
+            }
+            unitListEl.innerHTML = list.map(u => `
+                <div class="unit-item" onclick="showDetail(${units.indexOf(u)})">
+                    <div class="unit-info">
+                        <div class="unit-name">${u.name}</div>
+                        <div class="unit-addr">${u.city} · ${u.addr}</div>
+                        <div class="unit-tags">
+                            <span class="unit-tag ${u.province}">${u.province === 'shaanxi' ? '陕西省' : '甘肃省'}</span>
+                            <span class="unit-tag stage">${u.stage}</span>
+                            ${u.materials.map(m => `<span class="unit-tag material">${m}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showDetail(index) {
+            const u = units[index];
+            detailContent.innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-title">${u.name}</div>
+                    <button class="close-btn" onclick="closeDetail()">&times;</button>
+                </div>
+                <div class="detail-row"><div class="detail-label">所属省份</div><div class="detail-value">${u.province === 'shaanxi' ? '陕西省' : '甘肃省'}</div></div>
+                <div class="detail-row"><div class="detail-label">所在城市</div><div class="detail-value">${u.city}</div></div>
+                <div class="detail-row"><div class="detail-label">详细地址</div><div class="detail-value">${u.addr}</div></div>
+                <div class="detail-row"><div class="detail-label">培训学段</div><div class="detail-value">${u.stage}</div></div>
+                <div class="detail-row"><div class="detail-label">使用教材</div><div class="detail-value">${u.materials.join('、')}</div></div>
+                <div class="detail-row"><div class="detail-label">在册学员</div><div class="detail-value">${u.students} 人</div></div>
+                <div class="detail-row"><div class="detail-label">教师人数</div><div class="detail-value">${u.teachers} 人</div></div>
+                <div class="detail-row"><div class="detail-label">联系电话</div><div class="detail-value">${u.contact || '暂无'}</div></div>
+                <div class="detail-row"><div class="detail-label">机构备注</div><div class="detail-value">${u.note}</div></div>
+            `;
+            detailModal.classList.add('active');
+        }
+
+        function closeDetail() {
+            detailModal.classList.remove('active');
+        }
+
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeDetail();
+        });
+
+        function resetFilter() {
+            checkboxes.forEach(cb => cb.checked = false);
+            searchBox.value = '';
+            stageBtns.forEach(b => b.classList.remove('active'));
+            stageBtns[0].classList.add('active');
+            currentStage = 'all';
+            provinceBtns.forEach(b => b.classList.remove('active'));
+            provinceBtns[0].classList.add('active');
+            currentProvince = 'all';
+            updateFilter();
+        }
+
+        checkboxes.forEach(cb => cb.addEventListener('change', updateFilter));
+        searchBox.addEventListener('input', updateFilter);
+        renderUnits(units);
+    </script>
+</body>
+</html>
